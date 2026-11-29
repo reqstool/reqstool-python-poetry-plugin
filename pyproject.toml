@@ -30,7 +30,7 @@ classifiers = [
 [tool.poetry.dependencies]
 python = "^3.13"
 poetry = "2.5.2"
-reqstool-python-decorators = "1.0.0"
+reqstool-python-decorators = "1.0.1"
 poetry-dynamic-versioning = "1.10.1"
 
 [tool.poetry.group.dev.dependencies]
