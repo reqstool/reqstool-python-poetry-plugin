@@ -1,4 +1,5 @@
 = reqstool Python Poetry Plugin
+:page-aliases: 0.0.2@ROOT:index.adoc
 
 WARNING: Poetry plugin support is currently untested. Functionality may be broken. Contributions welcome.
 

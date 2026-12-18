@@ -2,6 +2,6 @@
 
 name: reqstool-python-poetry-plugin
 title: Reqstool Python Poetry Plugin
-version: 0.0.2
+version: ~
 nav:
   - modules/ROOT/nav.adoc
