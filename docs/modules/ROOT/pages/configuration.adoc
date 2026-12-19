@@ -1,71 +1,60 @@
-:page-aliases: 0.0.2@ROOT:configuration.adoc
-== Configuration
+= Configuration
+:description: Reference for the tool.reqstool keys of the reqstool Poetry plugin and the files that the plugin writes.
 
-The plugin is configured in your `pyproject.toml` file under `[tool.reqstool]`.
-
-=== Complete Configuration Example
+The plugin reads the `[tool.reqstool]` table of `pyproject.toml`.
+Relative paths resolve against the directory where you run `poetry`, normally the project root.
 
 [source,toml]
 ----
-[tool.poetry.dependencies]
-reqstool-python-decorators = "<version>"
-
 [tool.reqstool]
-# Directories to scan for decorators
-# Default: ["src", "tests"]
 sources = ["src", "tests"]
-
-# Test result file pattern(s)
-# Default: ["build/**/junit.xml"]
 test_results = ["build/**/junit.xml"]
-
-# Directory containing requirements.yml and optional files
-# Default: "docs/reqstool"
 dataset_directory = "docs/reqstool"
-
-# Output directory for generated annotations
-# Default: "build/reqstool"
 output_directory = "build/reqstool"
 ----
 
-=== Configuration Parameters
+== Keys
 
-==== sources
+[cols="2,2,2,4"]
+|===
+| Key | Type | Default | Description
 
-Directories to scan for `@Requirements` and `@SVCs` decorators.
-Defaults to `["src", "tests"]`.
+| `sources`
+| list of strings
+| `["src", "tests"]`
+| Directories to scan for `@Requirements` and `@SVCs` decorators.
 
-[source,toml]
-----
-sources = ["src", "tests"]
-----
+| `test_results`
+| string or list of strings
+| none
+| Glob patterns for the JUnit XML files. The plugin writes the patterns to `reqstool_config.yml` and does not copy the files. Without the key, `reqstool_config.yml` has no `test_results`.
 
-==== test_results
+| `dataset_directory`
+| string
+| `reqstool`
+| Directory with `requirements.yml`. The plugin also lists `software_verification_cases.yml` and `manual_verification_results.yml` when they exist. The build fails with `missing mandatory requirements.yml` when the directory has no `requirements.yml`.
 
-Path or pattern(s) for test result files (JUnit XML).
-Defaults to `["build/**/junit.xml"]`.
+| `output_directory`
+| string
+| `build/reqstool`
+| Directory for the generated `annotations.yml`.
+|===
 
-[source,toml]
-----
-test_results = ["build/**/junit.xml"]
-----
+== Files that the plugin writes
 
-==== dataset_directory
+[cols="2,1,4"]
+|===
+| File | When | Content
 
-Directory containing `requirements.yml` and optional reqstool files (`software_verification_cases.yml`, `manual_verification_results.yml`).
-Defaults to `"docs/reqstool"`.
+| `<output_directory>/annotations.yml`
+| `poetry build`
+| The annotations from the `sources` directories.
 
-[source,toml]
-----
-dataset_directory = "docs/reqstool"
-----
+| `reqstool_config.yml` in the project root
+| `poetry build`, removed when the build ends
+| `language: python`, `build: poetry` and the paths of the dataset files, `annotations.yml` and the `test_results` patterns. It also holds a comment with the project version.
 
-==== output_directory
-
-Output directory for the generated `annotations.yml`.
-Defaults to `"build/reqstool"`.
-
-[source,toml]
-----
-output_directory = "build/reqstool"
-----
+| `include` in `[tool.poetry]` of `pyproject.toml`
+| `poetry install`
+| `reqstool_config.yml`, `<dataset_directory>/**/*` and `<output_directory>/**/*`. The plugin adds only the entries that are missing.
+|===

@@ -1,58 +1,29 @@
-= reqstool Python Poetry Plugin
-:page-aliases: 0.0.2@ROOT:index.adoc
+= reqstool Poetry plugin
+:description: A Poetry plugin that generates annotations.yml from decorated Python code and adds the reqstool dataset to the sdist during poetry build.
 
-WARNING: Poetry plugin support is currently untested. Functionality may be broken. Contributions welcome.
+The reqstool Poetry plugin runs when you call `poetry build`.
+It scans your Python code for `@Requirements` and `@SVCs` decorators, writes `annotations.yml`, and adds the reqstool dataset, the annotations and a `reqstool_config.yml` to the sdist.
 
-This Poetry plugin generates annotations and assembles reqstool data during `poetry build` and `poetry install`. It collects decorated code using https://github.com/reqstool/reqstool-python-decorators[reqstool-python-decorators] and packages everything for consumption by the reqstool CLI.
+== Where it fits
 
-== Features
+reqstool links each requirement to the code that implements it and the tests that verify it.
+You mark the code with the xref:reqstool-python-decorators::index.adoc[Python decorators].
+This plugin collects the marks during your build.
+The xref:reqstool-client::index.adoc[reqstool client] reads the result together with your requirements and your JUnit XML test results, and reports what is done.
 
-* *Poetry integration*: Runs automatically during `poetry build` and `poetry install`
-* *Combines annotations*: Collects `@Requirements` and `@SVCs` decorators from source and test code
-* *Assembles package data*: Includes requirements, test results, and annotations in the built package
-* *Generates config*: Creates a `reqstool_config.yml` with correct paths for the package structure
-
-== Quick Start
-
-== Add the Plugin
-
-[source,bash]
-----
-poetry add --group dev reqstool-python-poetry-plugin
-----
-
-== Default Behavior
-
-When running `poetry build` the plugin will:
-
-1. Scan source and test directories for `@Requirements` and `@SVCs` decorators
-2. Generate an `annotations.yml` file in `build/reqstool/`
-3. Create a `reqstool_config.yml` in the project root for inclusion in the sdist
-4. Remove `reqstool_config.yml` from the project root after the build completes
-
-When running `poetry install` the plugin will update `pyproject.toml` with the necessary `include` entries so reqstool files are bundled into distributions.
-
-== Minimal Setup
-
-[source]
-----
-my-project/
-├── pyproject.toml
-├── docs/
-│   └── reqstool/
-│       └── requirements.yml  (mandatory)
-├── src/
-└── tests/
-----
-
-Run `poetry build` and the annotations will be generated automatically.
+If you build with Hatch, use the xref:reqstool-python-hatch-plugin::index.adoc[Hatch plugin] instead.
 
 == Prerequisites
 
-* Python 3.13+
-* https://python-poetry.org/[Poetry]
-* https://github.com/reqstool/reqstool-python-decorators[reqstool-python-decorators] as a project dependency
+* Python 3.13 or later
+* Poetry 2
+* The xref:reqstool-python-decorators::installation.adoc[reqstool-python-decorators] package as a dependency of your project
+* A dataset directory that contains `requirements.yml`
+* The xref:reqstool-client::installation.adoc[reqstool client] to check the result
 
-== License
+== Next steps
 
-MIT License.
+* xref:installation.adoc[Install the plugin]
+* xref:usage.adoc[Build your project and check the status]
+* xref:configuration.adoc[Look up the options]
+* xref:reqstool::getting-started.adoc[Getting started]

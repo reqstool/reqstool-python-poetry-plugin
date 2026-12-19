@@ -1,48 +1,216 @@
-:page-aliases: 0.0.2@ROOT:usage.adoc
-== Usage
+= Usage
+:description: Configure the reqstool Poetry plugin, build the sdist and check the status with the reqstool client.
 
-=== Basic Usage
+This page takes a Poetry project from decorated code to a passing `reqstool status`.
+The project layout is:
 
-Add the plugin and configure it in your `pyproject.toml`:
+[source,text]
+----
+mypackage/
+├── pyproject.toml
+├── docs/
+│   └── reqstool/
+│       ├── requirements.yml
+│       ├── software_verification_cases.yml
+│       └── reqstool_config.yml
+├── src/
+│   └── mypackage/
+│       ├── __init__.py
+│       └── main.py
+└── tests/
+    └── test_main.py
+----
+
+== Write the dataset
+
+`docs/reqstool/requirements.yml` and `docs/reqstool/software_verification_cases.yml` describe what the code must do and how you verify it.
+They are plain YAML files that you write yourself.
+See xref:reqstool::files-and-directories.adoc[Files and directories] for the format.
+
+[source,yaml]
+----
+metadata:
+  urn: mypackage
+  variant: microservice
+  title: mypackage
+
+requirements:
+  - id: REQ_001
+    title: Hello function
+    significance: shall
+    description: The hello function shall return "hello".
+    categories: ["functional-suitability"]
+    revision: 0.0.1
+----
+
+[source,yaml]
+----
+cases:
+  - id: SVC_001
+    requirement_ids: ["REQ_001"]
+    title: Hello function returns hello
+    verification: automated-test
+    revision: 0.0.1
+----
+
+== Configure the project
+
+Add the plugin, the decorators package and `[tool.reqstool]` to `pyproject.toml`.
+Set `dataset_directory`, because its default is `reqstool`, not `docs/reqstool`.
+See xref:installation.adoc[Installation] for the plugin and xref:configuration.adoc[Configuration] for all keys.
 
 [source,toml]
 ----
-[tool.poetry.dependencies]
-reqstool-python-decorators = "<version>"
+[project]
+name = "mypackage"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["reqstool-python-decorators"]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [{ include = "mypackage", from = "src" }]
+
+[tool.poetry.group.dev.dependencies]
+pytest = "*"
+
+[tool.poetry.requires-plugins]
+reqstool-python-poetry-plugin = "*"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+junit_family = "xunit2"
 
 [tool.reqstool]
 sources = ["src", "tests"]
 test_results = ["build/**/junit.xml"]
 dataset_directory = "docs/reqstool"
-output_directory = "build/reqstool"
 ----
 
-=== Decorator Dependency
+== Decorate code and tests
 
-To use `@Requirements` and `@SVCs` decorators in your code, add the decorators package as a dependency:
+Put `@Requirements` on the code that implements a requirement and `@SVCs` on the test that verifies it.
+See xref:reqstool-python-decorators::usage.adoc[Python decorators] for all forms.
 
-[source,toml]
+[source,python]
 ----
-[tool.poetry.dependencies]
-reqstool-python-decorators = "<version>"
+from reqstool_python_decorators.decorators.decorators import Requirements
+
+
+@Requirements("REQ_001")
+def hello():
+    return "hello"
 ----
 
-See https://github.com/reqstool/reqstool-python-decorators[reqstool-python-decorators] for decorator usage.
+[source,python]
+----
+from reqstool_python_decorators.decorators.decorators import SVCs
 
-=== Running the Build
+from mypackage.main import hello
+
+
+@SVCs("SVC_001")
+def test_hello():
+    assert hello() == "hello"
+----
+
+[[build]]
+== Build
+
+Install the project, run the tests with JUnit XML output, then build:
 
 [source,bash]
 ----
+poetry install
+poetry run pytest --junitxml=build/test-results/junit.xml
 poetry build
 ----
 
-=== Default Lifecycle
+With the plugin installed in the project, the first `poetry install` installs it and the second adds this line to the `[tool.poetry]` table of your `pyproject.toml`:
 
-The plugin integrates into the Poetry build process:
+[source,toml]
+----
+include = ["reqstool_config.yml", "docs/reqstool/**/*", "build/reqstool/**/*"]
+----
 
-1. `poetry build` is invoked
-2. The plugin scans `sources` directories for decorated code
-3. An `annotations.yml` is generated in the `output_directory`
-4. A `reqstool_config.yml` is created in the project root for sdist inclusion
-5. reqstool data is included in the built package
-6. The temporary `reqstool_config.yml` is removed after the build completes
+Without it, the sdist does not contain the reqstool files.
+The plugin also collapses runs of blank lines in `pyproject.toml`.
+Commit the change.
+
+`poetry build` prints what the plugin does:
+
+[source,text]
+----
+[reqstool] plugin version ...
+[reqstool] added to reqstool_config.yml: docs/reqstool/requirements.yml
+[reqstool] added to reqstool_config.yml: docs/reqstool/software_verification_cases.yml
+[reqstool] added to reqstool_config.yml: build/reqstool/annotations.yml
+[reqstool] Created reqstool_config.yml in project root
+...
+[reqstool] Removed reqstool_config.yml from project root
+----
+
+The plugin does this:
+
+. Scans the `sources` directories and writes `build/reqstool/annotations.yml`.
+. Writes `reqstool_config.yml` to the project root, which lists the dataset files, `annotations.yml` and the `test_results` patterns.
+. Removes `reqstool_config.yml` from the project root when the build ends.
+
+The sdist then contains:
+
+[source,text]
+----
+mypackage-0.1.0/build/reqstool/annotations.yml
+mypackage-0.1.0/docs/reqstool/reqstool_config.yml
+mypackage-0.1.0/docs/reqstool/requirements.yml
+mypackage-0.1.0/docs/reqstool/software_verification_cases.yml
+mypackage-0.1.0/pyproject.toml
+mypackage-0.1.0/reqstool_config.yml
+mypackage-0.1.0/src/mypackage/__init__.py
+mypackage-0.1.0/src/mypackage/main.py
+mypackage-0.1.0/PKG-INFO
+----
+
+The wheel contains no reqstool files.
+The sdist does not contain the test result files.
+`reqstool_config.yml` lists only their patterns.
+
+== Check the status
+
+`poetry build` leaves the project root without a `reqstool_config.yml`.
+Add one to the dataset directory so that the client finds the annotations and the test results.
+Paths are relative to the directory that you pass to `reqstool` with `-p`.
+
+[source,yaml]
+----
+language: python
+build: poetry
+resources:
+  requirements: requirements.yml
+  software_verification_cases: software_verification_cases.yml
+  annotations: ../../build/reqstool/annotations.yml
+  test_results:
+    - ../../build/**/junit.xml
+----
+
+[source,bash]
+----
+reqstool status local -p docs/reqstool
+----
+
+[source,text]
+----
+Requirements status · mypackage
+
+COMPLETE (1)
+  REQ_001             mypackage
+
+INCOMPLETE (0)
+1/1 complete · 0 incomplete · PASS
+----
+
+See xref:reqstool::files-and-directories.adoc[Files and directories] for the other keys.
