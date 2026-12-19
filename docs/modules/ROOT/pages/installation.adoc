@@ -36,15 +36,16 @@ While the plugin is installed in Poetry, every `poetry` command outside a projec
 Run `poetry self remove reqstool-python-poetry-plugin` in any project directory to remove the plugin.
 ====
 
-== Match the Poetry version
+== Poetry version
 
-Each release of the plugin depends on one exact Poetry release.
-With any other Poetry, both methods fail with `reqstool-python-poetry-plugin (...) depends on poetry (X)`.
-Install the Poetry release that the message names, then repeat the install:
+The plugin works with Poetry 2.3 and later, below 3.
+It does not change the Poetry you have installed.
+With an older Poetry, both methods fail with `reqstool-python-poetry-plugin (...) depends on poetry (>=2.3,<3)`.
+Update Poetry, then repeat the install:
 
 [source,bash]
 ----
-poetry self update X
+poetry self update
 ----
 
 == Check the installation

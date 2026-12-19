@@ -41,7 +41,7 @@ poetry build
 
 ## Documentation
 
-The [reqstool-python-poetry-plugin documentation](https://reqstool.github.io/reqstool-python-poetry-plugin/) covers the install options, the Poetry version constraint, the files in the sdist and all options.
+The [reqstool-python-poetry-plugin documentation](https://reqstool.github.io/reqstool-python-poetry-plugin/) covers the install options, the supported Poetry versions, the files in the sdist and all options.
 
 ## Contributing
 
