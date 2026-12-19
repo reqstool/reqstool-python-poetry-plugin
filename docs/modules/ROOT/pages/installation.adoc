@@ -1,0 +1,60 @@
+= Installation
+:description: Install the reqstool Poetry plugin in a project with requires-plugins, or in Poetry with poetry self add.
+
+Poetry loads application plugins from its own environment, not from your project environment.
+`poetry add reqstool-python-poetry-plugin` installs the package into your project but the plugin does not run.
+Use one of the methods below.
+
+== Install in one project
+
+Declare the plugin in the `pyproject.toml` of the project:
+
+[source,toml]
+----
+[tool.poetry.requires-plugins]
+reqstool-python-poetry-plugin = "*"
+----
+
+Run `poetry install`.
+Poetry installs the plugin for this project only.
+The first run installs the plugin.
+The plugin edits `pyproject.toml` on the next run, so run `poetry install` a second time.
+See xref:usage.adoc#build[Build] for the edit.
+
+== Install for all projects
+
+Install the plugin into Poetry:
+
+[source,bash]
+----
+poetry self add reqstool-python-poetry-plugin
+----
+
+[WARNING]
+====
+While the plugin is installed in Poetry, every `poetry` command outside a project directory fails with `Poetry could not find a pyproject.toml file`, including `poetry --version`.
+Run `poetry self remove reqstool-python-poetry-plugin` in any project directory to remove the plugin.
+====
+
+== Match the Poetry version
+
+Each release of the plugin depends on one exact Poetry release.
+With any other Poetry, both methods fail with `reqstool-python-poetry-plugin (...) depends on poetry (X)`.
+Install the Poetry release that the message names, then repeat the install:
+
+[source,bash]
+----
+poetry self update X
+----
+
+== Check the installation
+
+Run any Poetry command in a project that uses the plugin.
+The plugin prints its version first:
+
+[source,text]
+----
+[reqstool] plugin version ...
+----
+
+If the line is missing, Poetry did not load the plugin.

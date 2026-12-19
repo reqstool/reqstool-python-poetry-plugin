@@ -2,7 +2,7 @@
 # For local development only. Published site: https://reqstool.github.io
 
 site:
-  title: Reqstool Python Poetry Plugin Documentation
+  title: reqstool Poetry plugin
   url: https://github.com/reqstool/reqstool-python-poetry-plugin
   start_page: reqstool-python-poetry-plugin::index.adoc
 
